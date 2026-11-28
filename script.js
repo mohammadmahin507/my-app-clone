@@ -1,72 +1,57 @@
-const STORAGE_KEY = "pulsefeed_posts_v1";
-const postInput = document.getElementById("postInput");
-const publishBtn = document.getElementById("publishBtn");
-const searchInput = document.getElementById("searchInput");
-const feedList = document.getElementById("feedList");
+const commentsHtml = isOpen
+        ? 
+          <div class="comments-box">
+            ${
+              comments.length
+                ? comments
+                    .map(
+                      (c) => 
+                    <div class="comment-item">
+                      <strong>@${escapeHtml(c.author)}:</strong> ${escapeHtml(c.text)}
+                    </div>
+                  
+                    )
+                    .join("")
+                : <div class="profile-sub">No comments yet.</div>
+            }
+            <form class="comment-form" onsubmit="addComment(event, ${post.id})">
+              <input
+                type="text"
+                id="commentInput-${post.id}"
+                placeholder="Write a comment..."
+                required
+              />
+              <button type="submit">Reply</button>
+            </form>
+          </div>
+        
+        : "";
 
-const defaultPosts = [
-  {
-    id: 1,
-    author: "Mahin",
-    time: "Just now",
-    text: "Started building my app clone prototype on GitHub Pages.",
-    likes: 3
-  }
-];
-
-function loadPosts() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultPosts));
-      return defaultPosts;
-    }
-    return JSON.parse(raw);
-  } catch {
-    return defaultPosts;
-  }
-}
-
-function savePosts(posts) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
-}
-
-function escapeHtml(str) {
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function renderPosts() {
-  const query = searchInput.value.trim().toLowerCase();
-  const posts = loadPosts().filter((p) =>
-    p.text.toLowerCase().includes(query)
-  );
-
-  if (posts.length === 0) {
-    feedList.innerHTML = <div class="empty">No matching posts found.</div>;
-    return;
-  }
-
-  feedList.innerHTML = posts
-    .map(
-      (post) => 
-      <article class="card">
-        <div class="post-meta">
-          <strong>@${escapeHtml(post.author)}</strong>
-          <span>${escapeHtml(post.time)}</span>
-        </div>
-        <div class="post-text">${escapeHtml(post.text)}</div>
-        <div class="post-actions">
-          <button class="ghost" type="button" onclick="toggleLike(${post.id})">
-            Like (${post.likes})
-          </button>
-        </div>
-      </article>
-    
-    )
+      return 
+        <article class="card">
+          <div class="post-meta">
+            <div>
+              <strong>@${escapeHtml(post.author)}</strong>
+              <span class="badge">${escapeHtml(post.category || "Notes")}</span>
+            </div>
+            <span>${escapeHtml(post.time)}</span>
+          </div>
+          <div class="post-text">${escapeHtml(post.text)}</div>
+          <div class="post-actions">
+            <button class="ghost" type="button" onclick="toggleLike(${post.id})">
+              Like (${post.likes})
+            </button>
+            <button class="ghost" type="button" onclick="toggleComments(${post.id})">
+              Comments (${comments.length})
+            </button>
+            <button class="danger" type="button" onclick="deletePost(${post.id})">
+              Delete
+            </button>
+          </div>
+          ${commentsHtml}
+        </article>
+      ;
+    })
     .join("");
 }
 
@@ -78,16 +63,58 @@ window.toggleLike = function (id) {
   renderPosts();
 };
 
+window.deletePost = function (id) {
+  const posts = loadPosts().filter((p) => p.id !== id);
+  openComments.delete(id);
+  savePosts(posts);
+  renderPosts();
+};
+
+window.toggleComments = function (id) {
+  if (openComments.has(id)) {
+    openComments.delete(id);
+  } else {
+    openComments.add(id);
+  }
+  renderPosts();
+};
+
+window.addComment = function (event, id) {
+  event.preventDefault();
+  const input = document.getElementById(commentInput-${id});
+  if (!input) return;
+  const text = input.value.trim();
+  if (!text) return;
+
+  const posts = loadPosts().map((p) => {
+    if (p.id !== id) return p;
+    const existing = Array.isArray(p.comments) ? p.comments : [];
+    return {
+      ...p,
+      comments: [...existing, { id: Date.now(), author: CURRENT_USER, text }]
+    };
+  });
+
+  openComments.add(id);
+  savePosts(posts);
+  renderPosts();
+};
+
 publishBtn.addEventListener("click", () => {
   const text = postInput.value.trim();
   if (!text) return;
+  const catSelect = document.getElementById("categorySelect");
+  const category = catSelect ? catSelect.value : "Notes";
+
   const posts = loadPosts();
   posts.unshift({
     id: Date.now(),
-    author: "Mahin",
+    author: CURRENT_USER,
+    category,
     time: "Now",
     text,
-    likes: 0
+    likes: 0,
+    comments: []
   });
   savePosts(posts);
   postInput.value = "";
@@ -96,4 +123,5 @@ publishBtn.addEventListener("click", () => {
 
 searchInput.addEventListener("input", renderPosts);
 
+createToolbar();
 renderPosts();

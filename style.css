@@ -1,153 +1,36 @@
-:root {
-  --bg: #0b0d10;
-  --surface: #14181f;
-  --surface-2: #1c222c;
-  --text: #f3f6fa;
-  --muted: #9aa4b2;
-  --accent: #3b82f6;
-  --border: #262e3a;
-}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseFeed — App Clone Prototype</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">PulseFeed</div>
+    <input
+      id="searchInput"
+      class="search-box"
+      type="text"
+      placeholder="Search posts..."
+    />
+  </header>
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-}
+  <main class="container">
+    <section class="card">
+      <textarea
+        id="postInput"
+        placeholder="Write a new update or note..."
+      ></textarea>
+      <div class="row-end">
+        <button id="publishBtn" type="button">Post</button>
+      </div>
+    </section>
 
-body {
-  background: var(--bg);
-  color: var(--text);
-  min-height: 100vh;
-}
+    <section id="feedList" class="feed-list"></section>
+  </main>
 
-header {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background: rgba(11, 13, 16, 0.9);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border);
-  padding: 12px 16px;
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.brand {
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  color: var(--text);
-}
-
-.search-box {
-  flex: 1;
-  max-width: 360px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--text);
-  padding: 8px 12px;
-  border-radius: 999px;
-  outline: none;
-  font-size: 0.9rem;
-}
-
-.search-box:focus {
-  border-color: var(--accent);
-}
-
-.container {
-  max-width: 680px;
-  margin: 20px auto;
-  padding: 0 16px 40px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.feed-list {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-textarea {
-  width: 100%;
-  min-height: 80px;
-  resize: vertical;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  color: var(--text);
-  border-radius: 10px;
-  padding: 10px 12px;
-  font-size: 0.95rem;
-  outline: none;
-}
-
-textarea:focus {
-  border-color: var(--accent);
-}
-
-.row-end {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-}
-
-button {
-  background: var(--accent);
-  color: #fff;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
-  font-size: 0.9rem;
-}
-
-button.ghost {
-  background: var(--surface-2);
-  color: var(--text);
-  border: 1px solid var(--border);
-}
-
-.post-meta {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.82rem;
-  color: var(--muted);
-}
-
-.post-text {
-  line-height: 1.5;
-  font-size: 0.98rem;
-  white-space: pre-wrap;
-}
-
-.post-actions {
-  display: flex;
-  gap: 10px;
-  padding-top: 6px;
-  border-top: 1px solid var(--border);
-}
-
-.empty {
-  text-align: center;
-  color: var(--muted);
-  padding: 28px;
-  background: var(--surface);
-  border: 1px dashed var(--border);
-  border-radius: 14px;
-}
+  <script src="script.js"></script>
+</body>
+</html>
